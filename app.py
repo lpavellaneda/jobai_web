@@ -22,7 +22,9 @@ def run_update():
         
         update_status["message"] = "¡Actualización completada exitosamente!"
     except subprocess.CalledProcessError as e:
-        update_status["message"] = f"Error en la ejecución: {e.stderr}"
+        # Los scripts imprimen errores con print() a stdout, así que capturamos ambos
+        error_msg = f"{e.stdout}\n{e.stderr}".strip()
+        update_status["message"] = f"Error en la ejecución:\n{error_msg}"
     except Exception as e:
         update_status["message"] = f"Error inesperado: {str(e)}"
     finally:
