@@ -54,6 +54,8 @@ def fetch_page(page, sort="RECIENTES"):
                 time.sleep(2 * (intento + 1))
                 continue
             print(f"  page={page} HTTP {r.status_code}")
+            print(f"  headers respuesta: {dict(r.headers)}")
+            print(f"  body respuesta (primeros 1500 chars): {r.text[:1500]!r}")
             return None
         except Exception as e:
             if intento == REINTENTOS - 1:
