@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ titulo_header }}</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --panel2: #f0f1f4; --border: #e1e3e8;
+    --text: #1a1d23; --muted: #666d7a; --accent: #2563eb; --good: #15803d;
+    --mid: #b45309; --bad: #b91c1c; --chip: #eef0f4;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); z-index: 5; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .stats { display: flex; gap: 24px; margin-top: 14px; flex-wrap: wrap; }
+  .stat { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; min-width: 110px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .toolbar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .toolbar input, .toolbar select { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+  .toolbar input { flex: 1; min-width: 200px; }
+  main { padding: 24px 32px 60px; max-width: 1200px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(20,20,30,0.04); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+  .card .empresa { color: var(--muted); font-size: 13px; }
+  .score { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; border: 3px solid var(--border); }
+  .score.good { border-color: var(--good); color: var(--good); }
+  .score.mid { border-color: var(--mid); color: var(--mid); }
+  .score.bad { border-color: var(--bad); color: var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
+  .meta span { background: var(--panel2); border-radius: 6px; padding: 3px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--chip); border-radius: 6px; padding: 3px 8px; font-size: 11px; color: var(--text); }
+  .chip.warn { background: #fde8e8; color: #b91c1c; }
+  .card a.btn { margin-top: 4px; text-align: center; background: var(--accent); color: #fff; text-decoration: none; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  details { margin-top: 30px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+  details summary { cursor: pointer; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ titulo_header }}</h1>
+  <div class="sub">Generado el {{ generado }} · Bumeran + Computrabajo + LinkedIn · scraping con curl_cffi (impersonate Chrome)</div>
+  <div class="stats">
+    <div class="stat"><b>{{ activas|length }}</b><span>Ofertas activas</span></div>
+    <div class="stat"><b>{{ descartadas|length }}</b><span>Descartadas</span></div>
+    <div class="stat"><b>{{ crudas_total }}</b><span>Total scrapeado</span></div>
+    <div class="stat"><b>{{ top_score }}</b><span>Mejor match</span></div>
+  </div>
+  <div class="toolbar">
+    <input id="buscar" type="text" placeholder="Buscar por puesto, empresa o ubicacion...">
+    <select id="filtroDepartamento">
+      <option value="">Todo departamento</option>
+      {% for d in departamentos %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+    </select>
+    <select id="filtroModalidad">
+      <option value="">Toda modalidad</option>
+      {% for m in modalidades %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+    </select>
+    <select id="filtroRegimen">
+      <option value="">Todo régimen</option>
+      {% for r in regimenes %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+    </select>
+    <select id="filtroTipo">
+      <option value="">Todo tipo de puesto</option>
+      {% for t in tipos_puesto %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+    </select>
+    <select id="filtroPortal">
+      <option value="">Todo portal</option>
+      {% for p in portales %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+    </select>
+    <select id="orden">
+      <option value="score">Ordenar: Match score</option>
+      <option value="fecha">Ordenar: Mas reciente</option>
+    </select>
+  </div>
+</header>
+<main>
+  <div class="grid" id="grid">
+    {% for o in activas %}
+    <div class="card"
+         data-texto="{{ (o.puesto ~ ' ' ~ o.empresa ~ ' ' ~ o.ubicacion)|lower|e }}"
+         data-departamento="{{ o.departamento or 'Sin especificar' }}" data-modalidad="{{ o.modalidad }}"
+         data-regimen="{{ 'Atípico' if o.regimen_trabajo else 'Típico' }}"
+         data-tipo="{{ o.tipo_puesto or 'Otro' }}" data-portal="{{ o.portal }}"
+         data-score="{{ o.match_score }}" data-fecha="{{ o.fecha_epoch or 0 }}">
+      <div class="card-top">
+        <div>
+          <h3>{{ o.puesto }}</h3>
+          <div class="empresa">{{ o.empresa }} · {{ o.portal }}</div>
+        </div>
+        <div class="score {{ 'good' if o.match_score >= 60 else ('mid' if o.match_score >= 35 else 'bad') }}">{{ o.match_score }}</div>
+      </div>
+      <div class="meta">
+        <span>🏷 {{ o.tipo_puesto or 'Otro' }}</span>
+        <span>📅 {{ o.fecha_publicacion | fecha_relativa }}</span>
+        <span>📍 {{ o.distrito or o.ubicacion }}</span>
+        <span>🏢 {{ o.modalidad }}</span>
+        <span>{{ '🔁' if o.regimen_trabajo else '🗓' }} {{ o.regimen_trabajo if o.regimen_trabajo else 'Régimen típico' }}</span>
+        {% if o.meses_experiencia is not none %}<span>🕓 {{ (o.meses_experiencia / 12) | round(2) }} años exp.</span>
+        {% elif o.exp_tipo == 'NO_REQUERIDA' %}<span>🕓 Sin experiencia</span>
+        {% elif o.exp_tipo == 'REQUERIDA_SIN_CUANTIFICAR' %}<span>🕓 Exp. sin precisar</span>{% endif %}
+        {% if o.nivel_ingles %}<span>🗣 Inglés {{ o.nivel_ingles }}</span>{% endif %}
+      </div>
+      <div class="chips">
+        {% for r in o.razones %}
+          <span class="chip {{ 'warn' if r.startswith('⚠') else '' }}">{{ r }}</span>
+        {% endfor %}
+      </div>
+      <a class="btn" href="{{ o.url }}" target="_blank" rel="noopener">Ver oferta →</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <details>
+    <summary>Descartadas ({{ descartadas|length }}) — por que no se incluyeron</summary>
+    <table>
+      <thead><tr><th>Puesto</th><th>Empresa</th><th>Portal</th><th>Motivo</th></tr></thead>
+      <tbody>
+        {% for d in descartadas %}
+        <tr><td>{{ d.puesto }}</td><td>{{ d.empresa }}</td><td>{{ d.portal }}</td><td>{{ d.motivo }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</main>
+<footer>jobai_pc · port a Python de la app Android JobAI Hunter</footer>
+<script>
+  const grid = document.getElementById('grid');
+  const cards = Array.from(grid.children);
+  const buscar = document.getElementById('buscar');
+  const fDepto = document.getElementById('filtroDepartamento');
+  const fMod = document.getElementById('filtroModalidad');
+  const fReg = document.getElementById('filtroRegimen');
+  const fTipo = document.getElementById('filtroTipo');
+  const fPortal = document.getElementById('filtroPortal');
+  const orden = document.getElementById('orden');
+
+  function aplicar() {
+    const q = buscar.value.toLowerCase();
+    const d = fDepto.value, m = fMod.value, r = fReg.value, t = fTipo.value, p = fPortal.value;
+    for (const c of cards) {
+      const okQ = !q || c.dataset.texto.includes(q);
+      const okD = !d || c.dataset.departamento === d;
+      const okM = !m || c.dataset.modalidad === m;
+      const okR = !r || c.dataset.regimen === r;
+      const okT = !t || c.dataset.tipo === t;
+      const okP = !p || c.dataset.portal === p;
+      c.classList.toggle('hidden', !(okQ && okD && okM && okR && okT && okP));
+    }
+    const visibles = cards.filter(c => !c.classList.contains('hidden'));
+    const key = orden.value === 'fecha' ? 'fecha' : 'score';
+    visibles.sort((a, b) => parseFloat(b.dataset[key]) - parseFloat(a.dataset[key]));
+    visibles.forEach(c => grid.appendChild(c));
+  }
+  [buscar, fDepto, fMod, fReg, fTipo, fPortal, orden].forEach(el => el.addEventListener('input', aplicar));
+</script>
+</body>
+</html>

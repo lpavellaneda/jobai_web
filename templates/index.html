@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobAI Hunter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --border: #334155;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: #94a3b8;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:disabled {
+            background-color: var(--border);
+            color: #64748b;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-card {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border);
+            text-align: left;
+            display: none;
+        }
+
+        .status-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-message {
+            font-size: 15px;
+            color: #f8fafc;
+        }
+
+        .actions {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>JobAI Hunter</h1>
+        <p>Mantén tu dashboard de empleos siempre actualizado. Haz clic en el botón inferior para extraer los datos más recientes y generar el reporte.</p>
+        
+        <button id="updateBtn" class="btn" onclick="startUpdate()">
+            <svg class="icon" id="updateIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <div class="spinner" id="spinner"></div>
+            <span id="btnText">Actualizar Reporte</span>
+        </button>
+
+        <div class="status-card" id="statusCard">
+            <div class="status-title">Estado del proceso</div>
+            <div class="status-message" id="statusMessage">Iniciando...</div>
+        </div>
+
+        <div class="actions" id="actionsCard">
+            <a href="/reporte" target="_blank" style="text-decoration: none;">
+                <button class="btn btn-success">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    Ver Reporte Generado
+                </button>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let intervalId = null;
+
+        function checkStatus() {
+            fetch('/status')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('statusMessage').textContent = data.message;
+                    
+                    if (!data.running) {
+                        clearInterval(intervalId);
+                        resetButton();
+                        
+                        if (data.message.includes('completada')) {
+                            document.getElementById('actionsCard').style.display = 'block';
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error("Error al obtener el estado", err);
+                    document.getElementById('statusMessage').textContent = "Error de conexión con el servidor.";
+                });
+        }
+
+        function startUpdate() {
+            const btn = document.getElementById('updateBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('spinner');
+            const updateIcon = document.getElementById('updateIcon');
+            const statusCard = document.getElementById('statusCard');
+            const actionsCard = document.getElementById('actionsCard');
+
+            btn.disabled = true;
+            btnText.textContent = 'Procesando...';
+            updateIcon.style.display = 'none';
+            spinner.style.display = 'block';
+            statusCard.style.display = 'block';
+            actionsCard.style.display = 'none';
+
+            fetch('/update', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'started' || data.status === 'already_running') {
+                        intervalId = setInterval(checkStatus, 1500);
+                        checkStatus();
+                    }
+                })
+                .catch(err => {
+                    console.error("Error al iniciar actualización", err);
+                    document.getElementById('statusMessage').textContent = "Error al conectar con el servidor.";
+                    resetButton();
+                });
+        }
+
+        function resetButton() {
+            const btn = document.getElementById('updateBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('spinner');
+            const updateIcon = document.getElementById('updateIcon');
+
+            btn.disabled = false;
+            btnText.textContent = 'Actualizar Reporte';
+            spinner.style.display = 'none';
+            updateIcon.style.display = 'block';
+        }
+
+        // Al cargar la página, comprobar si ya hay un proceso en ejecución
+        window.onload = () => {
+            fetch('/status')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.running) {
+                        const btn = document.getElementById('updateBtn');
+                        const btnText = document.getElementById('btnText');
+                        const spinner = document.getElementById('spinner');
+                        const updateIcon = document.getElementById('updateIcon');
+                        const statusCard = document.getElementById('statusCard');
+                        
+                        btn.disabled = true;
+                        btnText.textContent = 'Procesando...';
+                        updateIcon.style.display = 'none';
+                        spinner.style.display = 'block';
+                        statusCard.style.display = 'block';
+
+                        intervalId = setInterval(checkStatus, 1500);
+                    }
+                });
+        };
+    </script>
+</body>
+</html>
